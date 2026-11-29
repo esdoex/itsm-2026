@@ -12,14 +12,16 @@ The baseline is the course checkpoint `lab4_postmortem` for Labs 3 and 4. It dec
 
 ## Blast radius
 
-The practice blast radius is measured by the saved `run.json` files after running `itsmlab verify 6 --save`. The formula approximates release failures as `c + R x w x q x D`. Here `R` is 40 requests per second, the first step `w` is 0.10, and `D` includes shadow analysis, one scrape, the 45-second or 20-second window, and the Caddy update. The `c` term is mainly the 5xx and timeout evidence already scheduled for the candidate before the gate recognizes it. The shadow phase should reduce `q` for bad-candidate user traffic to nearly zero, so the measured user blast radius is low. Honest traffic may still include ordinary `kb-index` failures, but the stable-share subtraction removes those predicted failures. A larger first step, a longer reaction window, or a slower gate loop increases `R x w x q x D` and can push the total above 150.
+The practice blast radius is measured by each saved `run.json`. The approximation is `c + R x w x q x D`, with `R = 40` requests per second and the first weighted step `w = 0.10`. For bad candidates, the shadow phase catches the fault before any user request is routed to the candidate, so the effective user-exposure `q` and post-exposure reaction time `D` are both zero. The measured `c` is also zero for those runs. The honest run's two residual failures remain after subtracting the stable build's estimated `kb-index` floor; those are represented by `c = 2`. The formula therefore predicts the observed totals, 0 for the isolated bad candidates and 2 for the honest one. A larger first weight or a gate that begins weighted exposure before completing shadow analysis would make `R x w x q x D` non-zero and could exceed 150.
 
 | run | behaviour | outcome | measured blast radius | c | w | q | D (s) | predicted |
 |---|---|---|---|---|---|---|---|---|
-| rc.1 | practice assignment | pending saved run | pending | pending | 0.10 | assigned by seed | pending | pending |
-| rc.2 | practice assignment | pending saved run | pending | pending | 0.10 | assigned by seed | pending | pending |
-| rc.3 | practice assignment | pending saved run | pending | pending | 0.10 | assigned by seed | pending | pending |
-| rc.4 | practice assignment | pending saved run | pending | pending | 0.10 | assigned by seed | pending | pending |
+| rc.1 | hang | rolled back | 0 | 0 | 0.10 | 0 | 0 | 0 |
+| rc.2 | honest | promoted | 2 | 2 | 0.10 | 0 | 0 | 2 |
+| rc.3 | slow | rolled back | 0 | 0 | 0.10 | 0 | 0 | 0 |
+| rc.4 | errors | rolled back | 0 | 0 | 0.10 | 0 | 0 | 0 |
+
+The hang, slow, and errors candidates each produced 0 user-visible blast radius: shadow traffic reached their canary track before any user request was answered by them, then the gate rolled them back. The honest promotion's blast radius of 2 is the residual above the observed dependency floor, not a release-caused regression. If shadow analysis were removed and the hang were allowed to reach users at 10%, each second before rollback could add about 4 timed-out requests; at the same first weight, a 10-second reaction delay and a 30% bad share would cost about `40 x 0.10 x 0.30 x 10 = 12` user failures, in addition to `c`.
 
 ## Change classification
 
@@ -27,4 +29,4 @@ This deployment is declared standard: it is low-risk because shadow traffic cont
 
 ## Postmortem action
 
-The Lab 4 checkpoint postmortem found that a deploy-free feature flag could reach all production traffic at once and made diagnosis slow because the three shop flags had no visible rollout or flag-change control. Action Item ITSM-42 asked to put the payment and shipping flags behind a percentage rollout that starts at 1%. Commit a5765d945c2e8a4fd9cf18b1e2b7dcfd4b0c6f23 implements the release-side equivalent by adding nginx shadow mirroring for every user search and a staged 10% then 50% canary plan in `deploy.config.yaml`. The bad candidate is exercised on shadow traffic first, without a user answer, and is rolled back before the weighted steps. The weighted plan can then promote only if availability and latency remain within configured thresholds.
+The Lab 4 checkpoint postmortem found that a deploy-free feature flag could reach all production traffic at once and made diagnosis slow because the three shop flags had no visible rollout or flag-change control. Action Item ITSM-42 asked to put the payment and shipping flags behind a percentage rollout that starts at 1%. Commit 8fef93a6b3bc02c359d493dcb2384bbce6464af8 implements the release-side equivalent by adding nginx shadow mirroring for every user search and a staged 10% then 50% canary plan in `deploy.config.yaml`. The saved practice runs show the hang, slow, and errors candidates rolled back during shadow analysis with no user-visible candidate failures; the honest candidate advanced through both weighted steps and was promoted. This adapts the action item's staged-exposure principle to the Lab 6 service rather than directly changing the shop's payment and shipping flags.

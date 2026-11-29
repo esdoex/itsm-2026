@@ -1,0 +1,58 @@
+22:31:29 candidate itsmlab.local/lab6-candidate:bb14aa7e53f4, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+22:31:29 config: SLO window 28d; availability 0.995 (max burn 10); latency 0.99 under 0.3s (max burn 10); min_requests 150; interval 5s; timeout 170s; steps 10 50 % for 45 20 s
+22:31:29 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+22:31:30 svcdesk-canary runs itsmlab.local/lab6-candidate:bb14aa7e53f4
+22:31:30 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+22:31:30 weights now 100 0 0
+22:31:30 action [closed-loop] set stable/canary/shadow weights to 100/0/0
+22:31:30 gate thresholds: availability 0.05, latency 0.1
+22:31:30 weights now 0 0 100
+22:31:30 action [closed-loop] send only mirrored traffic to the candidate through nginx
+22:31:50 action [read-only] read shadow-track request and SLI data from Prometheus
+22:31:50 shadow gate passed: 691.04 canary searches observed
+22:31:50 weights now 90 10 0
+22:31:50 action [closed-loop] set stable/canary/shadow weights to 90/10/0
+22:31:51 step 10%: total=691.04 bad=0 bad_share=0 slow_bad=0 elapsed=1s
+22:31:51 action [read-only] read canary availability and latency over 45s
+22:31:56 step 10%: total=911.7654 bad=0 bad_share=0 slow_bad=0 elapsed=6s
+22:31:56 action [read-only] read canary availability and latency over 45s
+22:32:01 step 10%: total=913.0242419393552 bad=0 bad_share=0 slow_bad=0 elapsed=11s
+22:32:01 action [read-only] read canary availability and latency over 45s
+22:32:06 step 10%: total=920.4713647576505 bad=0 bad_share=0 slow_bad=0 elapsed=16s
+22:32:06 action [read-only] read canary availability and latency over 45s
+22:32:11 step 10%: total=931.505228870221 bad=0 bad_share=0 slow_bad=0 elapsed=21s
+22:32:11 action [read-only] read canary availability and latency over 45s
+22:32:16 step 10%: total=944.7807390369518 bad=0 bad_share=0 slow_bad=0 elapsed=26s
+22:32:16 action [read-only] read canary availability and latency over 45s
+22:32:21 step 10%: total=768.4134206710335 bad=0 bad_share=0 slow_bad=0 elapsed=31s
+22:32:21 action [read-only] read canary availability and latency over 45s
+22:32:26 step 10%: total=565.9032951647581 bad=0 bad_share=0 slow_bad=0 elapsed=36s
+22:32:26 action [read-only] read canary availability and latency over 45s
+22:32:31 step 10%: total=363.4113411341134 bad=0 bad_share=0 slow_bad=0 elapsed=41s
+22:32:32 action [read-only] read canary availability and latency over 45s
+22:32:37 step 10%: total=180.0225028128516 bad=0 bad_share=0 slow_bad=0 elapsed=47s
+22:32:37 action [read-only] read canary availability and latency over 45s
+22:32:37 step 10% passed after 47 s
+22:32:37 weights now 50 50 0
+22:32:37 action [closed-loop] set stable/canary/shadow weights to 50/50/0
+22:32:37 step 50%: total=80.01600320064013 bad=0 bad_share=0 slow_bad=0 elapsed=0s
+22:32:37 action [read-only] read canary availability and latency over 20s
+22:32:42 step 50%: total=80.01066808907855 bad=0 bad_share=0 slow_bad=0 elapsed=5s
+22:32:42 action [read-only] read canary availability and latency over 20s
+22:32:47 step 50%: total=144 bad=0 bad_share=0 slow_bad=0 elapsed=10s
+22:32:47 action [read-only] read canary availability and latency over 20s
+22:32:52 step 50%: total=250.64995666955537 bad=0 bad_share=0 slow_bad=0 elapsed=15s
+22:32:52 action [read-only] read canary availability and latency over 20s
+22:32:57 step 50%: total=356 bad=0 bad_share=0 slow_bad=0 elapsed=20s
+22:32:57 action [read-only] read canary availability and latency over 20s
+22:32:57 step 50% passed after 20 s
+22:32:57 weights now 0 100 0
+22:32:57 action [closed-loop] promote by setting stable/canary/shadow weights to 0/100/0
+22:32:58 record: /tmp/itsmlab6-qmo0s0um/run-2-rc.2/record/CHANGE.md
+22:32:58 outcome: promoted - both canary SLIs stayed within their configured thresholds for every completed step (90 s)
